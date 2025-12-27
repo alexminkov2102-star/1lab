@@ -1,207 +1,164 @@
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[codz]
-*$py.class
+Мiнков Олексiй
+Лабораторно-практичне заняття №1
+Тема: Програмні моделі систем координат
+Мета роботи:
+Спроєктувати та реалізувати імутабельні програмні моделі для представлення точок у 2D та 3D системах координат;
+Реалізувати механізми перетворення між декартовою, полярною та сферичною системами координат з використанням статичних фабричних методів;
+Навчитись обчислювати відстані між точками, використовуючи різні математичні підходи.
+Провести аналіз продуктивності обчислень для різних представлень даних.
+Опис класів
+CartesianPoint2D
 
-# C extensions
-*.so
+class CartesianPoint2D:
+    def __init__(self, x: float, y: float): #конструктор, приймає 2 параметри: цільночислові координати x та y
+        self.__x = x
+        self.__y = y
 
-# Distribution / packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
+    @property
+    def x(self): #параметр класу, метод доступу позв ним
+        return self.__x
 
-# PyInstaller
-#  Usually these files are written by a python script from a template
-#  before PyInstaller builds the exe, so as to inject date/other infos into it.
-*.manifest
-*.spec
+    @property
+    def y(self): #параметр класу, метод доступу позв ним
+        return self.__y
 
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
+    @staticmethod #статичний метод конвертації об'єкта класу точки полярних координат у 2д декартову систему
+    def from_polar(polar_point: "PolarPoint") -> "CartesianPoint2D":
+        return CartesianPoint2D(polar_point.radius * math.cos(polar_point.angle),
+                                polar_point.radius * math.sin(polar_point.angle))
 
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.nox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py.cover
-.hypothesis/
-.pytest_cache/
-cover/
+    @staticmethod #статичний метод виміру дистанціїї між двома точками - об'єктами класу CartesianPoint2D
+    def distance(first_point: "CartesianPoint2D", second_point: "CartesianPoint2D") -> float:
+        return math.sqrt(pow((second_point.x - first_point.x),2)
+                         + pow((second_point.y - first_point.y),2))
 
-# Translations
-*.mo
-*.pot
 
-# Django stuff:
-*.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
 
-# Flask stuff:
-instance/
-.webassets-cache
+PolarPoint
+class PolarPoint:
+    def __init__(self, radius: float, angle: float): # конструктор, приймає 2 параметри: радіус (відстань від початку координат) та кут (в радіанах)
+        self.__radius = radius
+        self.__angle = angle
+@property
+def radius(self): # параметр класу, метод доступу до радіуса точки
+    return self.__radius
 
-# Scrapy stuff:
-.scrapy
+@property
+def angle(self): # параметр класу, метод доступу до кута точки
+    return self.__angle
 
-# Sphinx documentation
-docs/_build/
+@staticmethod # статичний метод конвертації об'єкта класу декартової точки у полярну систему координат
+def from_cartesian(cartesian_point: "CartesianPoint2D") -> "PolarPoint":
+    return PolarPoint(math.sqrt(cartesian_point.x*cartesian_point.x + cartesian_point.y * cartesian_point.y),
+                      math.atan2(cartesian_point.y, cartesian_point.x))
 
-# PyBuilder
-.pybuilder/
-target/
+@staticmethod # статичний метод виміру відстані між двома точками в полярних координатах за теоремою косинусів
+def distance(first_point: "PolarPoint", second_point: "PolarPoint") -> float:
+    return math.sqrt(pow(second_point.radius, 2)
+                     + pow(first_point.radius, 2)
+                     - 2 * first_point.radius * second_point.radius * math.cos(second_point.angle - first_point.angle))
 
-# Jupyter Notebook
-.ipynb_checkpoints
 
-# IPython
-profile_default/
-ipython_config.py
 
-# pyenv
-#   For a library or package, you might want to ignore these files since the code is
-#   intended to run in multiple environments; otherwise, check them in:
-# .python-version
+CartesianPoint3D
+class CartesianPoint3D:
+    def __init__(self, x: float, y: float, z: float): # конструктор, приймає 3 параметри: координати x, y та z у тривимірному просторі
+        self.__x = x
+        self.__y = y
+        self.__z = z
 
-# pipenv
-#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
-#   However, in case of collaboration, if having platform-specific dependencies or dependencies
-#   having no cross-platform support, pipenv may install dependencies that don't work, or not
-#   install all needed dependencies.
-#Pipfile.lock
+    @property
+    def x(self): # параметр класу, метод доступу до координати x
+        return self.__x
 
-# UV
-#   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
-#   This is especially recommended for binary packages to ensure reproducibility, and is more
-#   commonly ignored for libraries.
-#uv.lock
+    @property
+    def y(self): # параметр класу, метод доступу до координати y
+        return self.__y
 
-# poetry
-#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
-#   This is especially recommended for binary packages to ensure reproducibility, and is more
-#   commonly ignored for libraries.
-#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
-#poetry.lock
-#poetry.toml
+    @property
+    def z(self): # параметр класу, метод доступу до координати z
+        return self.__z
 
-# pdm
-#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
-#   pdm recommends including project-wide configuration in pdm.toml, but excluding .pdm-python.
-#   https://pdm-project.org/en/latest/usage/project/#working-with-version-control
-#pdm.lock
-#pdm.toml
-.pdm-python
-.pdm-build/
+    @staticmethod # статичний метод конвертації об'єкта класу сферичної точки у 3D декартову систему координат
+    def from_spherical_point(spherical_point: "SphericalPoint") -> "CartesianPoint3D":
+        return CartesianPoint3D(
+            spherical_point.radius * math.sin(spherical_point.polar_angle) * math.cos(spherical_point.azimuth),
+            spherical_point.radius * math.sin(spherical_point.polar_angle) * math.sin(spherical_point.azimuth),
+            spherical_point.radius * math.cos(spherical_point.polar_angle)
+        )
 
-# pixi
-#   Similar to Pipfile.lock, it is generally recommended to include pixi.lock in version control.
-#pixi.lock
-#   Pixi creates a virtual environment in the .pixi directory, just like venv module creates one
-#   in the .venv directory. It is recommended not to include this directory in version control.
-.pixi
+    @staticmethod # статичний метод виміру відстані між двома 3D точками за формулою евклідової відстані у тривимірному просторі
+    def distance(first_point, second_point) -> float:
+        return math.sqrt(pow((second_point.x - first_point.x), 2)
+                         + pow((second_point.y - first_point.y), 2)
+                         + pow((second_point.z - first_point.z), 2))
 
-# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
-__pypackages__/
 
-# Celery stuff
-celerybeat-schedule
-celerybeat.pid
 
-# SageMath parsed files
-*.sage.py
+SphericalPoint
+class SphericalPoint:
+    def __init__(self, radius: float, azimuth: float, polar_angle: float): # конструктор, приймає 3 параметри: радіус (відстань від початку координат), азимут (кут в горизонтальній площині) та полярний кут (кут відносно вертикальної осі)
+        self.__radius = radius
+        self.__azimuth = azimuth
+        self.__polar_angle = polar_angle
+@property
+def radius(self): # параметр класу, метод доступу до радіуса точки
+    return self.__radius
 
-# Environments
-.env
-.envrc
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
+@property
+def azimuth(self): # параметр класу, метод доступу до азимута точки
+    return self.__azimuth
 
-# Spyder project settings
-.spyderproject
-.spyproject
+@property
+def polar_angle(self): # параметр класу, метод доступу до полярного кута точки
+    return self.__polar_angle
 
-# Rope project settings
-.ropeproject
+@staticmethod # статичний метод конвертації об'єкта класу 3D декартової точки у сферичну систему координат
+def from_cartesian_point(cartesian_point: "CartesianPoint3D") -> "SphericalPoint":
+    cache_radius = math.sqrt(cartesian_point.x * cartesian_point.x
+                             + cartesian_point.y * cartesian_point.y
+                             + cartesian_point.z * cartesian_point.z)
+    return SphericalPoint(
+        cache_radius,
+        math.atan2(cartesian_point.y, cartesian_point.x),
+        math.atan2(cartesian_point.z, cache_radius)
+    )
 
-# mkdocs documentation
-/site
+@staticmethod # статичний метод виміру прямої (евклідової) відстані між двома точками у сферичних координатах
+def direct_distance(first_point: "SphericalPoint", second_point: "SphericalPoint") -> float:
+    return(
+        math.sqrt(abs(
+            pow(first_point.radius, 2) + pow(second_point.radius, 2)
+            - 2 * first_point.radius * second_point.radius * math.cos(first_point.polar_angle - second_point.polar_angle)
+            + math.cos(first_point.azimuth) * math.cos(second_point.azimuth)
+        ))
+    )
 
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
+@staticmethod # статичний метод виміру кругової (дугової) відстані між двома точками на сфері одного радіуса, повертає None якщо радіуси різні
+def circular_distance(first_point: "SphericalPoint", second_point: "SphericalPoint") -> float | None:
+    if first_point.radius != second_point.radius:
+        print("Radius of Both point must be equal! \n")
+        return None
 
-# Pyre type checker
-.pyre/
+    return(
+        first_point.radius * math.acos(
+        math.sin(first_point.polar_angle) * math.sin(second_point.polar_angle) *
+        math.cos(first_point.azimuth - second_point.azimuth) +
+        math.cos(first_point.polar_angle) * math.cos(second_point.polar_angle)
+    )
+    )
 
-# pytype static type analyzer
-.pytype/
 
-# Cython debug symbols
-cython_debug/
 
-# PyCharm
-#  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
-#  be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
-#  and can be added to the global gitignore or merged into this file.  For a more nuclear
-#  option (not recommended) you can uncomment the following to ignore the entire idea folder.
-#.idea/
 
-# Abstra
-# Abstra is an AI-powered process automation framework.
-# Ignore directories containing user credentials, local state, and settings.
-# Learn more at https://abstra.io/docs
-.abstra/
 
-# Visual Studio Code
-#  Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore 
-#  that can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
-#  and can be added to the global gitignore or merged into this file. However, if you prefer, 
-#  you could uncomment the following to ignore the entire vscode folder
-# .vscode/
+Промежуточный вывод для 2D-пространств
+Сравнительный анализ показал, что математические выражения для определения расстояния в двумерном пространстве имеют очень похожую структуру. В то же время использование тригонометрических операций привело к заметному увеличению времени выполнения вычислений — примерно на 29%. Это подтверждает, что такие функции являются более ресурсоёмкими по сравнению с элементарными арифметическими действиями.
 
-# Ruff stuff:
-.ruff_cache/
+Промежуточный вывод для 3D-пространства
+В случае трёхмерных вычислений наблюдается аналогичная закономерность: наименьшее время выполнения демонстрируют алгоритмы, основанные на декартовой системе координат, хотя общая продолжительность вычислений увеличилась примерно на 25 %. Методы, использующие сферическую систему координат, оказались более медленными.
+Анализ формулы хордового расстояния показал, что она похожа на полярную, однако наличие двух дополнительных функций косинуса увеличило время вычислений примерно на 26%. В то же время алгоритм определения длины сферической дуги, включающий несколько синусов и косинусов, а также обратные тригонометрические функции, продемонстрировал лучшую производительность
 
-# PyPI configuration file
-.pypirc
-
-# Cursor
-#  Cursor is an AI-powered code editor. `.cursorignore` specifies files/directories to
-#  exclude from AI features like autocomplete and code analysis. Recommended for sensitive data
-#  refer to https://docs.cursor.com/context/ignore-files
-.cursorignore
-.cursorindexingignore
-
-# Marimo
-marimo/_static/
-marimo/_lsp/
-__marimo__/
+Итоговые выводы
+В процессе выполнения лабораторно-практической работы были углублены и закреплены знания о программировании систем координат, в частности о принципах работы различных систем отсчёта. В ходе практической реализации с использованием языка программирования Python были созданы и протестированы механизмы сохранения и преобразования координат точек в четырёх различных системах координат.
+Результаты экспериментальной оценки скорости работы формул для вычисления расстояния между двумя точками показали, что декартова система координат является наиболее эффективной с точки зрения производительности как для двумерных, так и для трёхмерных задач.
